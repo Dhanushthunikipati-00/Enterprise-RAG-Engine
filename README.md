@@ -1,5 +1,6 @@
 # Enterprise RAG Engine
 
+[![Enterprise RAG Engine CI](https://github.com/Dhanushthunikipati-00/Enterprise-RAG-Engine/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Dhanushthunikipati-00/Enterprise-RAG-Engine/actions/workflows/ci.yml)
 Search your uploaded documents by meaning, ask questions in plain English, and check the source file behind an answer. The application uses Spring Boot and React, with PostgreSQL and pgvector for retrieval and Ollama for local inference.
 
 ## Try a question
