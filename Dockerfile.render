@@ -1,0 +1,25 @@
+FROM node:24-bookworm-slim AS ui
+WORKDIR /ui
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+FROM maven:3.9-eclipse-temurin-21 AS backend
+WORKDIR /build
+COPY pom.xml .
+COPY src/main/ src/main/
+RUN mvn -B -ntp -Dmaven.test.skip=true package && cp target/*.jar /app.jar
+
+FROM caddy:2 AS proxy
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY --from=proxy /usr/bin/caddy /usr/bin/caddy
+COPY --from=backend /app.jar /app/app.jar
+COPY --from=ui /ui/dist/ /app/site/
+COPY Caddyfile.render /app/Caddyfile
+COPY render-ca.crt /app/render-ca.crt
+ENV HOME=/tmp XDG_CONFIG_HOME=/tmp/config XDG_DATA_HOME=/tmp/data
+USER 10001:10001
+EXPOSE 10000
+CMD ["sh","-c","caddy run --config /app/Caddyfile --adapter caddyfile & exec java -Xmx240m -XX:ActiveProcessorCount=1 -jar /app/app.jar --server.port=8080 --server.address=127.0.0.1"]

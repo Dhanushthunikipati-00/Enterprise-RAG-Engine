@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: enterprise-rag-engine
+    runtime: docker
+    plan: free
+    branch: render-demo
+    dockerfilePath: ./Dockerfile.render
+    autoDeployTrigger: off
+    healthCheckPath: /api/auth/csrf
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: cloud
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: CLOUD_DB_URL
+        value: "jdbc:postgresql://aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres?sslmode=verify-full&sslrootcert=/app/render-ca.crt"
+      - key: CLOUD_DB_USERNAME
+        sync: false
+      - key: CLOUD_DB_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: JWT_SECRET
+        sync: false
