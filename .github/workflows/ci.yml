@@ -13,9 +13,11 @@ permissions:
   contents: read
 
 jobs:
+
   backend:
     name: Spring Boot Build and Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -33,3 +35,32 @@ jobs:
 
       - name: Build and run automated tests
         run: ./mvnw --batch-mode --no-transfer-progress clean verify
+
+  frontend:
+    name: React Build and Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint checks
+        run: npm run lint
+
+      - name: Build React application
+        run: npm run build
