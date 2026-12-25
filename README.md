@@ -14,6 +14,45 @@ Save the following sample as `Workshop_Guide.txt` and upload it through **Upload
 5. The lunch break lasts 40 minutes.
 ```
 
+## Application Screenshots
+
+### Dashboard
+
+Overview of uploaded documents, stored chunks, file formats,
+and recent uploads.
+
+![Dashboard](screenshots/dashboard.png)
+
+### Document Management
+
+| Upload Documents | My Documents |
+|:---:|:---:|
+| ![Upload](screenshots/upload.png) | ![Documents](screenshots/documents.png) |
+
+### Semantic Search
+
+Search uploaded documents by meaning and explore relevant
+passages with similarity scores.
+
+![Semantic Search](screenshots/search.png)
+
+### AI Assistant
+
+Ask natural language questions and retrieve answers
+with document source references.
+
+![AI Assistant](screenshots/chat.png)
+
+### Authentication
+
+| Login | Registration |
+|:---:|:---:|
+| ![Login](screenshots/login.png) | ![Register](screenshots/register.png) |
+
+### User Profile
+
+![Profile](screenshots/profile.png)
+
 Search for **registration fee** in **Semantic Search** to inspect the matching text. Then open **AI Assistant** and ask each question separately.
 
 | Question | Expected behavior |
