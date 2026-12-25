@@ -1,0 +1,35 @@
+name: Enterprise RAG Engine CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Spring Boot Build and Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Grant Maven wrapper permission
+        run: chmod +x mvnw
+
+      - name: Build and run automated tests
+        run: ./mvnw --batch-mode --no-transfer-progress clean verify
