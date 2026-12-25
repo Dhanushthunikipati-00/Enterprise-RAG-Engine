@@ -1,0 +1,113 @@
+
+:root {
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+
+  /* Pastel color palette */
+  --lavender: #E9E4FA;
+  --powder-blue: #DFEAF8;
+  --mint-green: #DDF2E6;
+  --soft-peach: #FBE7DA;
+  --ivory: #FAF9F6;
+  --white: #FFFFFF;
+
+  /* Primary colors */
+  --primary: #76639C;
+  --primary-hover: #64518D;
+  --sidebar: #F0EDF8;
+  --sidebar-active: #DDD5F1;
+
+  /* Text colors */
+  --text-primary: #344054;
+  --text-secondary: #667085;
+  --text-muted: #7C8190;
+
+  /* Status colors */
+  --success: #426B56;
+  --error: #B54747;
+  --error-bg: #FCE8E8;
+
+  /* Borders and shadows */
+  --border: #E8E6E1;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow: 0 4px 20px rgba(52, 64, 84, 0.06);
+
+  color: var(--text-primary);
+  background: var(--ivory);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--ivory);
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  transition: background 0.2s ease,
+  transform 0.2s ease;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+input,
+textarea,
+select {
+  color: var(--text-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--lavender);
+  color: var(--text-primary);
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--ivory);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D5CDE7;
+  border-radius: 10px;
+}
