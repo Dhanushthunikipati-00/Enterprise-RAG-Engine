@@ -160,7 +160,8 @@ public class RagService {
                 "(?i)^(?:the )?"
                         + Pattern.quote(subject)
                         + " " + verb
-                        + " ([^.!?]{1,90})[.]?$"
+                        // Allow a dot inside the value only between digits.
+                        + " ((?:[^.!?]|(?<=\\d)\\.(?=\\d)){1,90})[.]?$"
         ).matcher(text);
 
         if (!match.matches()) {

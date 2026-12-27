@@ -11,6 +11,24 @@ class QueryDecompositionServiceTest {
     private final QueryDecompositionService service =
             new QueryDecompositionService();
 
+    @Test
+    void dropsConnectorAfterQuestionMarkWithoutChangingTopics() {
+        assertEquals(List.of("What is the registration fee?", "who is the instructor?"),
+                service.decompose("What is the registration fee? And who is the instructor?"));
+    }
+
+    @Test
+    void keepsTheUnnumberedFirstQuestionInAMixedList() {
+        assertEquals(List.of("Who is the instructor?", "What is the venue?", "How long is lunch?"),
+                service.decompose("Who is the instructor? 2. What is the venue? 3) How long is lunch?"));
+    }
+
+    @Test
+    void ignoresPreambleBeforeNumberedList() {
+        assertEquals(List.of("Who is the instructor?", "What is the venue?"),
+                service.decompose("Please answer:\n1. Who is the instructor?\n2. What is the venue?"));
+    }
+
     // Test 1 - Single question
 
     @Test

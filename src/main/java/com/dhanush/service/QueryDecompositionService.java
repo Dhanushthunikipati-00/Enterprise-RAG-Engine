@@ -20,7 +20,7 @@ public class QueryDecompositionService {
 
     private static final Pattern COMBINED_QUESTION =
             Pattern.compile(
-                    "(?i)\\s+(?:and|also|as well as)\\s+"
+                    "(?i)(?:^|\\s+)(?:and|also|as well as)\\s+"
                             + "(?=(?:what|how|when|where|who|why|which|"
                             + "can|does|do|is|are|should|must)\\b)"
             );
@@ -39,9 +39,13 @@ public class QueryDecompositionService {
         String[] numberedParts =
                 NUMBERED_QUESTION.split(input);
 
-        if (numberedParts.length > 2
-                || (numberedParts.length == 2
-                && numberedParts[0].isBlank())) {
+        String first = numberedParts[0].strip();
+        if (numberedParts.length > 2 || (numberedParts.length == 2
+                && (first.isEmpty() || first.endsWith("?") || first.endsWith(":")))) {
+            // The text before the first number can itself be a question.
+            if (first.endsWith("?")) {
+                splitQuestion(first, questions);
+            }
 
             for (int i = 1; i < numberedParts.length; i++) {
                 splitQuestion(numberedParts[i], questions);

@@ -152,6 +152,33 @@ class RagServiceTest {
         verifyNoInteractions(chat);
     }
 
+    @Test
+    void extractsDecimalAmountsWithUnitsWithoutNeedingTheModel() {
+        String question = "What is the registration fee?";
+        when(decomposition.decompose(question)).thenReturn(List.of(question));
+        when(search.search(question, "1")).thenReturn(List.of(
+                createDocument("2. The registration fee is 450.50 rupees.")));
+        var result = ragService.askQuestion(question, "1");
+
+        assertEquals("450.50 rupees", result.get("answer"));
+        assertEquals(List.of("sample.txt"), result.get("sources"));
+        verifyNoInteractions(chat);
+    }
+
+    @Test
+    void decimalExtractionDoesNotIncludeTheNextSentence() {
+        String question = "What is the registration fee?";
+        when(decomposition.decompose(question)).thenReturn(List.of(question));
+        when(search.search(question, "1")).thenReturn(List.of(
+                createDocument("The registration fee is 450.50 rupees. Lunch costs extra.")));
+        mockAiResponses("450.50 rupees", "YES");
+
+        var result = ragService.askQuestion(question, "1");
+
+        assertEquals("450.50 rupees", result.get("answer"));
+        verify(chat, times(2)).prompt();
+    }
+
     // Test 4 - Direct factual answer extraction
 
     @Test
