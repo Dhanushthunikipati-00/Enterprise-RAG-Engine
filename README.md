@@ -63,7 +63,7 @@ Search for **registration fee** in **Semantic Search** to inspect the matching t
 | How long does the lunch break last? | Return 40 minutes. |
 | What is the workshop date? | Report that the information is unavailable. |
 
-These are manual checks. The guide contains a venue but gives no date. A response naming Cedar Hall for the date question is a failed check, even if it cites the correct file.
+The guide contains a venue but gives no date. A response naming Cedar Hall for the date question is a failed check, even if it cites the correct file.
 
 ## How it works
 
@@ -155,6 +155,19 @@ npm run dev
 
 Open the address printed by Vite, normally [localhost:5173](http://localhost:5173). Register an account and try the workshop example above.
 
+## Vercel deployment
+
+The `vercel-demo` branch builds the React UI and Spring API together with
+[`Dockerfile.vercel`](Dockerfile.vercel). Caddy serves the UI immediately and waits up
+to 45 seconds for the API to accept connections during a cold start. A signed-out
+browser should receive HTTP 401 from `/api/auth/me` and HTTP 200 from `/api/auth/csrf`.
+
+The `cloud` profile uses PostgreSQL with pgvector and Gemini's OpenAI-compatible API.
+Configure `SPRING_PROFILES_ACTIVE=cloud`, `CLOUD_DB_URL` (JDBC), `CLOUD_DB_USERNAME`,
+`CLOUD_DB_PASSWORD`, `JWT_SECRET` and `GEMINI_API_KEY` in Vercel. Keep `COOKIE_SECURE=true`
+on HTTPS. In cloud mode the embedding service receives document chunks and queries,
+and the chat service can receive retrieved passages. Use sample data for testing.
+
 ## Verification
 
 Run the backend checks from the repository root with the required environment variables set. Run the frontend checks in the frontend directory.
@@ -166,7 +179,19 @@ npm run lint
 npm run build
 ```
 
-For a manual account isolation check, upload the sample guide to one test account. Sign in with a second empty account and confirm that the guide is absent from **My Documents**, **Semantic Search** and **AI Assistant** sources. Then delete the guide from the original account and repeat the search.
+### Cloud integration tests
+
+GitHub Actions starts a temporary PostgreSQL 16 service with pgvector. The tests run
+the packaged JAR, use real authentication cookies and query the vector store. A local
+HTTP fixture supplies deterministic embeddings and chat replies. The suite checks the
+provider protocol and answer handling. Live model availability and quality need a separate check.
+
+To repeat these tests locally with Node.js 24 and Java 21 on your PATH, run Maven
+`clean verify` first. From the repository root, use a **disposable** pgvector database
+named `ragtest` on loopback with user `raguser` and extension creation privileges.
+Set `RAG_TEST_DB_PORT` and `RAG_TEST_DB_PASSWORD` for that database and run
+`node --test tests/cloud.test.mjs`. The test API uses port 16632 and creates temporary
+accounts that remain until the database is discarded.
 
 ## Known limitations
 

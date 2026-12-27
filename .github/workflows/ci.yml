@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - main
+      - vercel-demo
   pull_request:
     branches:
       - main
+      - vercel-demo
   workflow_dispatch:
 
 permissions:
@@ -18,6 +20,18 @@ jobs:
     name: Spring Boot Build and Tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: raguser
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: ragtest
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U raguser -d ragtest"
+          --health-interval 5s --health-timeout 5s --health-retries 10
 
     steps:
       - name: Checkout repository
@@ -35,6 +49,17 @@ jobs:
 
       - name: Build and run automated tests
         run: ./mvnw --batch-mode --no-transfer-progress clean verify
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Test the cloud API with PostgreSQL and pgvector
+        env:
+          RAG_TEST_DB_PORT: ${{ job.services.postgres.ports['5432'] }}
+          RAG_TEST_DB_PASSWORD: local-ci-only
+        run: node --test tests/cloud.test.mjs
 
   frontend:
     name: React Build and Lint

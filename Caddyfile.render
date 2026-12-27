@@ -4,7 +4,12 @@
 }
 :{$PORT:10000} {
     handle /api/* {
-        reverse_proxy 127.0.0.1:8080
+        reverse_proxy 127.0.0.1:8080 {
+            # The UI is ready before Spring finishes opening the database.
+            # Wait on failed connections without replaying writes sent upstream.
+            lb_try_duration 45s
+            lb_try_interval 250ms
+        }
     }
     handle {
         root * /app/site

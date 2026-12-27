@@ -123,7 +123,7 @@ export default function Chat() {
             } else {
 
                 setError(
-                    'Unable to generate an answer. Check Spring Boot and Ollama.'
+                    'Unable to generate an answer. Please try again in a moment.'
                 )
             }
 

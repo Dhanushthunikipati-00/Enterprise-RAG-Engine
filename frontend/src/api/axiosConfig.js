@@ -8,7 +8,7 @@ const api = axios.create({
 
 const csrfApi = axios.create({
     baseURL: '/api',
-    timeout: 30000,
+    timeout: 60000,
     withCredentials: true
 })
 
