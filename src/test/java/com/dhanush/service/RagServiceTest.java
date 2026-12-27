@@ -51,7 +51,7 @@ class RagServiceTest {
         ragService = new RagService(
                 search,
                 decomposition,
-                builder
+                builder, mock(ResumeProjectService.class)
         );
     }
 

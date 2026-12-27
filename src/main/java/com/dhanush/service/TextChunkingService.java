@@ -3,7 +3,6 @@ package com.dhanush.service;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -13,6 +12,19 @@ public class TextChunkingService {
 
     private static final int CHUNK_SIZE = 200;
     private static final int CHUNK_OVERLAP = 40;
+
+    // Consecutive word windows overlap. Independent numbered sections do not.
+    static String withoutOverlap(StringBuilder previous, String next) {
+        Matcher words = Pattern.compile("\\S+").matcher(next);
+        for (int i = 0; i < CHUNK_OVERLAP; i++) {
+            if (!words.find()) return next;
+        }
+        int end = words.end();
+        if (previous.length() >= end && previous.substring(previous.length() - end).equals(next.substring(0, end))) {
+            return next.substring(end).stripLeading();
+        }
+        return next;
+    }
 
     private static final Pattern SECTION_PATTERN =
             Pattern.compile(
@@ -103,23 +115,25 @@ public class TextChunkingService {
             return chunks;
         }
 
-        String[] words = text.strip().split("\\s+");
+        // Keep the original line breaks between headings, titles and descriptions.
+        Matcher word = Pattern.compile("\\S+").matcher(text);
+        List<Integer> starts = new ArrayList<>();
+        while (word.find()) {
+            starts.add(word.start());
+        }
 
         int start = 0;
 
-        while (start < words.length) {
+        while (start < starts.size()) {
 
             int end = Math.min(
                     start + CHUNK_SIZE,
-                    words.length);
+                    starts.size());
 
-            String chunk = String.join(
-                    " ",
-                    Arrays.copyOfRange(words, start, end));
+            int stop = end == starts.size() ? text.length() : starts.get(end);
+            chunks.add(text.substring(starts.get(start), stop).stripTrailing());
 
-            chunks.add(chunk);
-
-            if (end == words.length) {
+            if (end == starts.size()) {
                 break;
             }
 
