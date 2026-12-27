@@ -24,7 +24,10 @@ export function createProvider() {
         if (request.url === '/v1beta/openai/chat/completions') {
             const prompt = messages.at(-1).content
             const quote = prompt.includes('coding session uses Java') && prompt.includes('Which coding')
-            const content = quote ? (prompt.includes('Quoted answer: Java') ? 'YES' : 'Java') : 'NONE'
+            let content = quote ? (prompt.includes('Quoted answer: Java') ? 'YES' : 'Java') : 'NONE'
+            if (prompt.includes('Campus Library Portal') && prompt.includes('City Bus Tracker')) {
+                content = prompt.includes('Quoted answer:') ? 'YES' : 'Campus Library Portal\nCity Bus Tracker\nPlant Monitor\nImaginary App'
+            }
             return response.end(JSON.stringify({
                 id: 'fixture', object: 'chat.completion', created: 1, model,
                 choices: [{index: 0, message: {role: 'assistant', content}, finish_reason: 'stop'}]

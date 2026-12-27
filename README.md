@@ -65,6 +65,18 @@ Search for **registration fee** in **Semantic Search** to inspect the matching t
 
 The guide contains a venue but gives no date. A response naming Cedar Hall for the date question is a failed check, even if it cites the correct file.
 
+### Try a resume
+
+Upload the [sample resume](tests/fixtures/sample-resume.pdf) and ask **Which projects have they completed?**
+The assistant should list Campus Library Portal and City Bus Tracker, cite the resume,
+and exclude Plant Monitor because it is marked as in progress. The resume does not
+explicitly confirm completion, so the assistant identifies these as listed projects.
+
+For best results, use a text-based PDF with a Projects heading and one title per line.
+For older uploads where line breaks were lost, the app checks each suggested title
+against the stored project section. If the layout is unclear, re-uploading the original
+after removing the older copy can restore line boundaries. Keep a copy of the PDF first.
+
 ## How it works
 
 ```mermaid

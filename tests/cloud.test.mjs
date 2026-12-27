@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
-import { readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { after, before, test } from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
 import { createProvider } from './ai-fixture.mjs'
@@ -155,4 +155,44 @@ test('search and answers cite the owner’s documents and exclude deleted conten
     assert.equal((await other(search, 200)).length, 1)
     const [remaining] = await other('/documents', 200)
     await other('/documents/' + remaining.documentId, 200, null, 'DELETE')
+})
+
+test('project questions return separate, cited resume entries and exclude ongoing work', async () => {
+    const user = await account()
+    const name = 'sample-resume.pdf'
+    const question = 'Which projects have they completed?'
+    const pdf = readFileSync(new URL('./fixtures/sample-resume.pdf', import.meta.url))
+    await user('/documents/upload', 200, file(name, pdf))
+    const [document] = await user('/documents', 200)
+    const result = await user('/rag/ask', 200, {question})
+    assert.match(result.answer, /Campus Library Portal/)
+    assert.match(result.answer, /City Bus Tracker/)
+    assert.doesNotMatch(result.answer, /Plant Monitor|Data Analytics Foundations|asha@/)
+    assert.deepEqual(result.sources, [name])
+
+    const other = await account()
+    const isolated = await other('/rag/ask', 200, {question})
+    assert.deepEqual(isolated.sources, [])
+    assert.match(isolated.answer, /not available/)
+    await user('/documents/' + document.documentId, 200, null, 'DELETE')
+    const removed = await user('/rag/ask', 200, {question})
+    assert.deepEqual(removed.sources, [])
+    assert.match(removed.answer, /not available/)
+})
+
+test('older flattened resume chunks support verified, non-contiguous project titles', async () => {
+    const user = await account()
+    const name = 'legacy.txt'
+    // A pre-fix upload stored the whole resume on one line with no title boundaries.
+    const text = 'EDUCATION B.Tech PROJECTS Campus Library Portal | Java ' +
+        'Built a Spring Boot service to process loans and book reservations. ' +
+        'City Bus Tracker | React Developed search for bus routes and published times. ' +
+        'Plant Monitor (in progress) CERTIFICATIONS Data Analytics Foundations'
+    await user('/documents/upload', 200, file(name, text))
+    const answer = await user('/rag/ask', 200, {question: 'Which projects have they completed?'})
+    assert.match(answer.answer, /• Campus Library Portal\n• City Bus Tracker/)
+    assert.doesNotMatch(answer.answer, /Plant Monitor|Data Analytics Foundations|Imaginary App/)
+    assert.deepEqual(answer.sources, [name])
+    const [document] = await user('/documents', 200)
+    await user('/documents/' + document.documentId, 200, null, 'DELETE')
 })
