@@ -19,15 +19,18 @@ public class RagService {
     private final QueryDecompositionService decomposition;
 
     private final ChatClient chat;
+    private final ResumeProjectService projects;
 
     public RagService(
             SemanticSearchService search,
             QueryDecompositionService decomposition,
-            ChatClient.Builder builder) {
+            ChatClient.Builder builder,
+            ResumeProjectService projects) {
 
         this.search = search;
         this.decomposition = decomposition;
         this.chat = builder.build();
+        this.projects = projects;
     }
 
     // ==========================================
@@ -183,6 +186,11 @@ public class RagService {
             String question,
             String ownerId,
             Set<String> sources) {
+
+        if (ResumeProjectService.supports(question)) {
+            Optional<String> answer = projects.answer(question, ownerId, sources);
+            if (answer.isPresent()) return answer.get();
+        }
 
         Map<String, Document> passages =
                 new LinkedHashMap<>();
